@@ -1,9 +1,9 @@
-# PluralKit
-PluralKit is a Discord bot meant for plural communities. It has features like message proxying through webhooks, switch tracking, system and member profiles, and more.
+# PluralKit-fluxer
+PluralKit-fluxer is a fork of the Pluralkit Discord bot meant for plural communities on Fluxer. It has features like message proxying through webhooks, switch tracking, system and member profiles, and more.
 
-**Do you just want to add PluralKit to your server? If so, you don't need any of this. Use the bot's invite link: https://discord.com/oauth2/authorize?client_id=466378653216014359&scope=bot%20applications.commands&permissions=536995904**
+**Do you just want to add PluralKit to your server? If so, you don't need any of this. Use the bot's invite link: https://web.fluxer.app/oauth2/authorize?client_id=1564128121337163776&scope=bot&permissions=137976212560
 
-PluralKit has a Discord server for support, feedback, and discussion: https://discord.gg/PczBt78 
+
 
 # Running
 In production, we run PluralKit using Kubernetes. The configuration can be found in the infra repo.
