@@ -1,0 +1,21 @@
+{
+  "Bot": {
+    "Token": "FLUXER_BOT_TOKEN",
+    "ClientId": FLUXER_BOT_CLIENT_ID,
+    "Prefixes": ["pk;", "pk!"],
+
+    "_comment_fluxer": "For self-hosted Fluxer instances, set FluxerInstanceUrl to your instance base URL (e.g. https://chat.example.com) for auto-discovery, or set DiscordBaseUrl/GatewayUrl manually.",
+    "FluxerInstanceUrl": "https://api.fluxer.app/v1",
+    "DiscordBaseUrl": null,
+    "GatewayUrl": null,
+    "WebClientBaseUrl": null,
+    "InviteBaseUrl": "https://chat.uaqueermc.org/oauth2/authorize",
+
+    "AdminRole": null,
+    "MaxShardConcurrency": 1,
+    "DisableGateway": false
+  },
+  "Database": "Host=db;Port=5432;Username=pluralkit;Password=pluralkit;Database=pluralkit",
+  "RedisAddr": "redis:6379",
+  "ConsoleLogLevel": "Information"
+}
