@@ -382,8 +382,7 @@ public class ProxiedMessage
                 if (Regex.IsMatch(content, "```.*```", RegexOptions.Singleline))
                 {
                     var stream = new MemoryStream(Encoding.UTF8.GetBytes(content));
-                    await ctx.Rest.CreateMessage(
-                        ctx.Channel.Id,
+                    await ctx.Reply(
                         new MessageRequest
                         {
                             Content = $"{Emojis.Warn} Message contains codeblocks, raw source sent as an attachment."

@@ -34,7 +34,7 @@ public static class DiscordUtils
     private static readonly Regex UNBROKEN_LINK_REGEX = new("<?(https?:\\/\\/[^\\s<]+[^<.,:;\"')\\]\\s])>?");
 
     public static string NameAndMention(this User user) =>
-        $"{user.Username.EscapeMarkdown()}{(user.Discriminator == "0" ? "" : $"#{user.Discriminator}")} ({user.Mention()})";
+        $"{user.Username.EscapeMarkdown()}{(string.IsNullOrEmpty(user.Discriminator) || user.Discriminator == "0" ? "" : $"#{user.Discriminator}")} ({user.Mention()})";
 
     public static Instant SnowflakeToInstant(ulong snowflake) =>
         Instant.FromUtc(2015, 1, 1, 0, 0, 0) + Duration.FromMilliseconds(snowflake >> 22);
@@ -132,25 +132,27 @@ public static class DiscordUtils
 
     public static AllowedMentions ParseMentions(this string input)
     {
-        var users = USER_MENTION.Matches(input).Select(x => ulong.Parse(x.Groups[1].Value));
-        var roles = ROLE_MENTION.Matches(input).Select(x => ulong.Parse(x.Groups[1].Value));
+        var users = USER_MENTION.Matches(input).Select(x => ulong.Parse(x.Groups[1].Value)).Distinct().ToArray();
+        var roles = ROLE_MENTION.Matches(input).Select(x => ulong.Parse(x.Groups[1].Value)).Distinct().ToArray();
         var everyone = EVERYONE_HERE_MENTION.IsMatch(input);
 
         return new AllowedMentions
         {
-            Users = users.Distinct().ToArray(),
-            Roles = roles.Distinct().ToArray(),
-            Parse = everyone ? new[] { AllowedMentions.ParseType.Everyone } : null
+            Users = users.Length > 0 ? users : null,
+            Roles = roles.Length > 0 ? roles : null,
+            Parse = everyone ? new[] { AllowedMentions.ParseType.Everyone } : Array.Empty<AllowedMentions.ParseType>()
         };
     }
 
     public static AllowedMentions RemoveUnmentionableRoles(this AllowedMentions mentions, Guild guild)
     {
+        var roles = mentions.Roles
+            ?.Where(id => guild.Roles.FirstOrDefault(r => r.Id == id)?.Mentionable == true)
+            .ToArray();
+
         return mentions with
         {
-            Roles = mentions.Roles
-                ?.Where(id => guild.Roles.FirstOrDefault(r => r.Id == id)?.Mentionable == true)
-                .ToArray()
+            Roles = roles != null && roles.Length > 0 ? roles : null
         };
     }
 

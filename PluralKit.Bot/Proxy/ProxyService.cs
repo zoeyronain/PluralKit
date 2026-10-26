@@ -423,7 +423,7 @@ public class ProxyService
                                    string? avatar)
     {
         // repliedTo doesn't have a GuildId field :/
-        var jumpLink = $"https://discord.com/channels/{trigger.GuildId}/{repliedTo.ChannelId}/{repliedTo.Id}";
+        var jumpLink = $"{PKMessageExt.BaseWebUrl}/channels/{trigger.GuildId}/{repliedTo.ChannelId}/{repliedTo.Id}";
 
         var content = new StringBuilder();
 

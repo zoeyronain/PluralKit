@@ -10,5 +10,5 @@ public record ReadyEvent: IGatewayEvent
     public User User { get; init; }
     public string SessionId { get; init; }
     public ShardInfo? Shard { get; init; }
-    public ApplicationPartial Application { get; init; }
+    public ApplicationPartial? Application { get; init; }
 }

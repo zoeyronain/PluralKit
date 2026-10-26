@@ -31,11 +31,16 @@ public class Cluster
 
     public async Task Start(GatewayInfo.Bot info, ConnectionMultiplexer? conn = null)
     {
-        await Start(info.Url, 0, info.Shards - 1, info.Shards, info.SessionStartLimit.MaxConcurrency, conn);
+        var totalShards = Math.Max(1, info.Shards);
+        var concurrency = info.SessionStartLimit?.MaxConcurrency ?? 1;
+        await Start(info.Url, 0, totalShards - 1, totalShards, concurrency, conn);
     }
 
     public async Task Start(string url, int shardMin, int shardMax, int shardTotal, int recommendedConcurrency, ConnectionMultiplexer? conn = null)
     {
+        if (string.IsNullOrWhiteSpace(url))
+            throw new ArgumentException("Gateway URL cannot be empty. Please ensure your Fluxer or Discord gateway URL is reachable.", nameof(url));
+
         _ratelimiter = GetRateLimiter(recommendedConcurrency, conn);
 
         var shardCount = shardMax - shardMin + 1;

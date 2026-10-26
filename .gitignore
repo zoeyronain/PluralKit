@@ -23,6 +23,7 @@ node_modules/
 .envrc
 pluralkit.conf
 pluralkit.*.conf
+config.json
 *.DotSettings.user
 
 # Generated

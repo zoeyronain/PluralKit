@@ -18,9 +18,10 @@ public class Program
         // Initialize Sentry SDK, and make sure it gets dropped at the end
         using var _ = SentrySdk.Init(opts =>
         {
-            opts.Dsn = config.SentryUrl ?? "";
+            opts.Dsn = config.SentryUrl ?? "https://c2cb3a6fbe78f3a2d88c112ca4e55918@o4512319851659264.ingest.us.sentry.io/4512319879512064";
             opts.Release = BuildInfoService.FullVersion;
             opts.AutoSessionTracking = true;
+            opts.EnableLogs = true;
             //                opts.DisableTaskUnobservedTaskExceptionCapture();
         });
 

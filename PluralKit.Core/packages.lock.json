@@ -198,6 +198,12 @@
           "Npgsql": "9.0.2"
         }
       },
+      "Serilog": {
+        "type": "Direct",
+        "requested": "[4.4.0, )",
+        "resolved": "4.4.0",
+        "contentHash": "ZC6Le3rr4TVJJjS4KsQAesxeF1EhW9qcZmmG7eP5Y2G3+gTGkJEUXkq4+tZNPtyp05I0wWOxnIjwtxFweJsObw=="
+      },
       "Serilog.Extensions.Logging": {
         "type": "Direct",
         "requested": "[8.0.0, )",
@@ -716,9 +722,6 @@
           "Microsoft.NETCore.Targets": "1.1.0",
           "System.Runtime": "4.3.0"
         }
-      },
-      "serilog": {
-        "type": "Project"
       }
     }
   }

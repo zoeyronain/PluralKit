@@ -7,10 +7,14 @@ using Autofac;
 
 using NodaTime;
 
+using Humanizer;
+
+using Myriad.Builders;
 using Myriad.Cache;
 using Myriad.Extensions;
 using Myriad.Gateway;
 using Myriad.Rest;
+using Myriad.Rest.Exceptions;
 using Myriad.Rest.Types;
 using Myriad.Rest.Types.Requests;
 using Myriad.Types;
@@ -25,8 +29,12 @@ public class Context
 
     private readonly IMetrics _metrics;
     private readonly CommandMessageService _commandMessageService;
+    private readonly PrivateChannelService _dmCache;
+    private readonly BotConfig _botConfig;
 
     private Command? _currentCommand;
+    private ulong? _dmChannelId;
+    private bool _hasSentDmNotice;
 
     public Context(ILifetimeScope provider, int shardId, Guild? guild, Channel channel, MessageCreateEvent message,
                                                     int commandParseOffset, PKSystem senderSystem, SystemConfig config,
@@ -46,6 +54,8 @@ public class Context
         _metrics = provider.Resolve<IMetrics>();
         _provider = provider;
         _commandMessageService = provider.Resolve<CommandMessageService>();
+        _dmCache = provider.Resolve<PrivateChannelService>();
+        _botConfig = provider.Resolve<BotConfig>();
         CommandPrefix = message.Content?.Substring(0, commandParseOffset);
         DefaultPrefix = prefixes[0];
         Parameters = new Parameters(message.Content?.Substring(commandParseOffset));
@@ -82,76 +92,203 @@ public class Context
     internal readonly ModelRepository Repository;
     internal readonly RedisService Redis;
 
-    public async Task<Message> Reply(string text = null, Embed embed = null, AllowedMentions? mentions = null, MultipartFile[]? files = null)
+    private async Task<ulong> GetDmChannel()
     {
-        var botPerms = await BotPermissions;
+        if (_dmChannelId == null)
+            _dmChannelId = await _dmCache.GetOrCreateDmChannel(Author.Id);
+        return _dmChannelId.Value;
+    }
 
-        if (!botPerms.HasFlag(PermissionSet.SendMessages))
-            // Will be "swallowed" during the error handler anyway, this message is never shown.
-            throw new PKError("PluralKit does not have permission to send messages in this channel.");
-
-        if (embed != null && !botPerms.HasFlag(PermissionSet.EmbedLinks))
-            throw new PKError("PluralKit does not have permission to send embeds in this channel. Please ensure I have the **Embed Links** permission enabled.");
-
-        if (files != null && !botPerms.HasFlag(PermissionSet.AttachFiles))
-            throw new PKError("PluralKit does not have permission to attach files in this channel. Please ensure I have the **Attach Files** permission enabled.");
-
-        var msg = await Rest.CreateMessage(Channel.Id, new MessageRequest
+    public Task<Message> Reply(string text = null, Embed embed = null, AllowedMentions? mentions = null, MultipartFile[]? files = null)
+    {
+        return Reply(new MessageRequest
         {
             Content = text,
             Embeds = embed != null ? new[] { embed } : null,
-            // Default to an empty allowed mentions object instead of null (which means no mentions allowed)
             AllowedMentions = mentions ?? new AllowedMentions()
         }, files: files);
-
-        // store log of sent message, so it can be queried or deleted later
-        // skip DMs as DM messages can always be deleted
-        if (Guild != null)
-            await Repository.AddCommandMessage(new Core.CommandMessage
-            {
-                Mid = msg.Id,
-                Guild = Guild!.Id,
-                Channel = Channel.Id,
-                Sender = Author.Id,
-                OriginalMid = Message.Id,
-            });
-
-        return msg;
     }
 
-    public async Task<Message> Reply(MessageComponent[] components = null, AllowedMentions? mentions = null, MultipartFile[]? files = null)
+    public Task<Message> Reply(MessageComponent[] components = null, AllowedMentions? mentions = null, MultipartFile[]? files = null)
     {
-        var botPerms = await BotPermissions;
-
-        if (!botPerms.HasFlag(PermissionSet.SendMessages))
-            // Will be "swallowed" during the error handler anyway, this message is never shown.
-            throw new PKError("PluralKit does not have permission to send messages in this channel.");
-
-        if (files != null && !botPerms.HasFlag(PermissionSet.AttachFiles))
-            throw new PKError("PluralKit does not have permission to attach files in this channel. Please ensure I have the **Attach Files** permission enabled.");
-
-        var msg = await Rest.CreateMessage(Channel.Id, new MessageRequest
+        return Reply(new MessageRequest
         {
             Components = components,
             Flags = Message.MessageFlags.IsComponentsV2,
-
-            // Default to an empty allowed mentions object instead of null (which means no mentions allowed)
             AllowedMentions = mentions ?? new AllowedMentions()
         }, files: files);
+    }
 
-        // store log of sent message, so it can be queried or deleted later
-        // skip DMs as DM messages can always be deleted
-        if (Guild != null)
-            await Repository.AddCommandMessage(new Core.CommandMessage
+    private static Embed? ConvertComponentsToFallback(MessageComponent[] components)
+    {
+        var eb = new EmbedBuilder();
+        var textParts = new List<string>();
+
+        void ProcessComponent(MessageComponent comp)
+        {
+            if (comp.AccentColor != null && eb.Build().Color == null)
             {
-                Mid = msg.Id,
-                Guild = Guild!.Id,
-                Channel = Channel.Id,
-                Sender = Author.Id,
-                OriginalMid = Message.Id,
-            });
+                eb.Color(comp.AccentColor.Value);
+            }
 
-        return msg;
+            if (!string.IsNullOrWhiteSpace(comp.Content))
+            {
+                textParts.Add(comp.Content);
+            }
+
+            if (comp.Type == ComponentType.Thumbnail && !string.IsNullOrWhiteSpace(comp.Media?.Url))
+            {
+                eb.Thumbnail(new Embed.EmbedThumbnail(comp.Media.Url));
+            }
+
+            if (comp.Type == ComponentType.MediaGallery && comp.Items != null)
+            {
+                foreach (var item in comp.Items)
+                {
+                    if (!string.IsNullOrWhiteSpace(item.Media?.Url))
+                    {
+                        eb.Image(new Embed.EmbedImage(item.Media.Url));
+                        break;
+                    }
+                }
+            }
+
+            if (comp.Accessory != null)
+            {
+                ProcessComponent(comp.Accessory);
+            }
+
+            if (comp.Type == ComponentType.Button && !string.IsNullOrWhiteSpace(comp.Url) && !string.IsNullOrWhiteSpace(comp.Label))
+            {
+                textParts.Add($"[{comp.Label}]({comp.Url})");
+            }
+
+            if (comp.Components != null)
+            {
+                foreach (var child in comp.Components)
+                {
+                    ProcessComponent(child);
+                }
+            }
+        }
+
+        foreach (var comp in components)
+        {
+            ProcessComponent(comp);
+        }
+
+        var fullText = string.Join("\n\n", textParts.Where(t => !string.IsNullOrWhiteSpace(t)));
+        var embed = eb.Build();
+        if (!string.IsNullOrWhiteSpace(fullText))
+        {
+            embed = embed with { Description = fullText.Truncate(4096) };
+        }
+
+        if (!string.IsNullOrWhiteSpace(embed.Description) || embed.Thumbnail != null || embed.Image != null || (embed.Fields != null && embed.Fields.Length > 0))
+        {
+            return embed;
+        }
+
+        return null;
+    }
+
+    public async Task<Message> Reply(MessageRequest request, MultipartFile[]? files = null)
+    {
+        request.AllowedMentions ??= new AllowedMentions();
+
+        if (request.Components != null && request.Components.Length > 0)
+        {
+            if (_botConfig.IsFluxer || (string.IsNullOrWhiteSpace(request.Content) && (request.Embeds == null || request.Embeds.Length == 0) && (files == null || files.Length == 0)))
+            {
+                var fallbackEmbed = ConvertComponentsToFallback(request.Components);
+                if (fallbackEmbed != null)
+                {
+                    request.Embeds = request.Embeds != null && request.Embeds.Length > 0
+                        ? request.Embeds.Append(fallbackEmbed).ToArray()
+                        : new[] { fallbackEmbed };
+                }
+
+                if (_botConfig.IsFluxer)
+                {
+                    request.Components = null;
+                    request.Flags &= ~Message.MessageFlags.IsComponentsV2;
+                }
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Content) && (request.Embeds == null || request.Embeds.Length == 0) && (files == null || files.Length == 0))
+        {
+            request.Content = "\u200b";
+        }
+
+        if (Guild != null)
+        {
+            Message msg;
+            try
+            {
+                var dmChannelId = await GetDmChannel();
+                msg = await Rest.CreateMessage(dmChannelId, request, files: files);
+            }
+            catch (ForbiddenException)
+            {
+                var errorMsg = await Rest.CreateMessage(Channel.Id, new MessageRequest
+                {
+                    Content = $"{Emojis.Error} Could not send reply to your direct messages. Are your direct messages closed?",
+                    AllowedMentions = new AllowedMentions()
+                });
+                _ = DeleteAfterDelay(Rest, Channel.Id, errorMsg.Id, TimeSpan.FromSeconds(30));
+                return errorMsg;
+            }
+
+            if (!_hasSentDmNotice)
+            {
+                _hasSentDmNotice = true;
+                try
+                {
+                    var botPerms = await BotPermissions;
+                    if (botPerms.HasFlag(PermissionSet.SendMessages))
+                    {
+                        var noticeMsg = await Rest.CreateMessage(Channel.Id, new MessageRequest
+                        {
+                            Content = "Please only interact with the bot via DM.",
+                            AllowedMentions = new AllowedMentions()
+                        });
+
+                        await Repository.AddCommandMessage(new Core.CommandMessage
+                        {
+                            Mid = noticeMsg.Id,
+                            Guild = Guild.Id,
+                            Channel = Channel.Id,
+                            Sender = Author.Id,
+                            OriginalMid = Message.Id,
+                        });
+
+                        _ = DeleteAfterDelay(Rest, Channel.Id, noticeMsg.Id, TimeSpan.FromSeconds(30));
+                    }
+                }
+                catch
+                {
+                    // Ignore channel notice failures
+                }
+            }
+
+            return msg;
+        }
+
+        return await Rest.CreateMessage(Channel.Id, request, files: files);
+    }
+
+    private static async Task DeleteAfterDelay(DiscordApiClient rest, ulong channelId, ulong messageId, TimeSpan delay)
+    {
+        try
+        {
+            await Task.Delay(delay);
+            await rest.DeleteMessage(channelId, messageId);
+        }
+        catch
+        {
+            // Ignore deletion errors
+        }
     }
 
     public async Task Execute<T>(Command? commandDef, Func<T, Task> handler, bool deprecated = false)

@@ -19,13 +19,23 @@ public class ConfigModule<T>: Module where T : new()
 
         // Register the CoreConfig and where to find it
         builder.Register(c =>
-                c.Resolve<IConfiguration>().GetSection("PluralKit").Get<CoreConfig>() ?? new CoreConfig())
-            .SingleInstance();
+        {
+            var config = c.Resolve<IConfiguration>();
+            var coreConfig = new CoreConfig();
+            config.Bind(coreConfig);
+            config.GetSection("PluralKit").Bind(coreConfig);
+            return coreConfig;
+        }).SingleInstance();
 
         // Register the submodule config (BotConfig, etc) if specified
         if (_submodule != null)
             builder.Register(c =>
-                    c.Resolve<IConfiguration>().GetSection("PluralKit").GetSection(_submodule).Get<T>() ?? new T())
-                .SingleInstance();
+            {
+                var config = c.Resolve<IConfiguration>();
+                var target = new T();
+                config.GetSection(_submodule).Bind(target);
+                config.GetSection("PluralKit").GetSection(_submodule).Bind(target);
+                return target;
+            }).SingleInstance();
     }
 }

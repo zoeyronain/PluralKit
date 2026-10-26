@@ -32,6 +32,7 @@ public class BotModule: Module
                 MaxShardConcurrency = botConfig.MaxShardConcurrency,
                 GatewayQueueUrl = botConfig.GatewayQueueUrl,
                 UseRedisRatelimiter = botConfig.UseRedisRatelimiter,
+                IsFluxer = botConfig.IsFluxer,
                 Intents = GatewayIntent.Guilds |
                           GatewayIntent.DirectMessages |
                           GatewayIntent.DirectMessageReactions |

@@ -16,8 +16,10 @@ public class PKMessage
 
 public static class PKMessageExt
 {
+    public static string BaseWebUrl { get; set; } = "https://discord.com";
+
     public static string JumpLink(this PKMessage msg) =>
-        $"https://discord.com/channels/{msg.Guild!.Value}/{msg.Channel}/{msg.Mid}";
+        $"{BaseWebUrl}/channels/{msg.Guild!.Value}/{msg.Channel}/{msg.Mid}";
 }
 
 public class FullMessage

@@ -136,10 +136,10 @@ public class WebhookExecutorService
             Content = content,
             AllowedMentions = allowedMentions,
             AvatarUrl = !string.IsNullOrWhiteSpace(req.AvatarUrl) ? req.AvatarUrl : null,
-            Embeds = req.Embeds,
-            Stickers = req.Stickers,
-            Flags = req.Flags,
-            Tts = req.Tts,
+            Embeds = req.Embeds?.Length > 0 ? req.Embeds : null,
+            Stickers = req.Stickers?.Length > 0 ? req.Stickers : null,
+            Flags = req.Flags != 0 ? req.Flags : null,
+            Tts = req.Tts ? true : null,
         };
 
         MultipartFile[] files = null;

@@ -1,5 +1,3 @@
-version: "3"
-
 services:
   migrate:
     build:
@@ -17,30 +15,28 @@ services:
       context: .
       dockerfile: ci/Dockerfile.dotnet
     command: ["bin/PluralKit.Bot.dll"]
+    volumes:
+      - ./config.json:/app/config.json:ro
     environment:
       - "PluralKit__Database=Host=db;Username=postgres;Password=postgres;Database=postgres"
       - "PluralKit__RedisAddr=redis"
-      - "PluralKit__Bot__Token=${BOT_TOKEN}"
-      - "PluralKit__Bot__ClientId=${CLIENT_ID}"
-      - "PluralKit__Bot__AdminRole=${ADMIN_ROLE}"
-      - "PluralKit__Bot__HttpCacheUrl=gateway:5000"
-      - "PluralKit__Bot__HttpListenerAddr=0.0.0.0"
-      - "PluralKit__Bot__EventAwaiterTarget=http://bot:5002/events"
-      - "PluralKit__Bot__DisableGateway=true"
+      - "PluralKit__Bot__DisableGateway=false"
     restart: unless-stopped
     depends_on:
       migrate:
         condition: service_completed_successfully
 
   gateway:
+    profiles:
+      - discord-gateway
     build:
       context: .
       dockerfile: ci/Dockerfile.rust
     command: ["/gateway"]
     environment:
       - RUST_LOG=info
-      - pluralkit__discord__client_id=${CLIENT_ID}
-      - pluralkit__discord__bot_token=${BOT_TOKEN}
+      - pluralkit__discord__client_id=${CLIENT_ID:-}
+      - pluralkit__discord__bot_token=${BOT_TOKEN:-}
       - pluralkit__discord__max_concurrency=1
       - pluralkit__discord__gateway_target=http://bot:5002/events
       - pluralkit__db__data_db_uri=postgresql://postgres:postgres@db:5432/postgres

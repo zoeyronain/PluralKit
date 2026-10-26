@@ -30,7 +30,10 @@ public class BaseRestClient: IAsyncDisposable
     public BaseRestClient(string userAgent, string token, ILogger logger, string baseUrl)
     {
         _logger = logger.ForContext<BaseRestClient>();
-        _baseUrl = baseUrl;
+        _baseUrl = baseUrl.TrimEnd('/');
+
+        if (string.IsNullOrEmpty(token))
+            throw new ArgumentException("Bot token cannot be null or empty. Please check your config.json or environment variables.", nameof(token));
 
         if (!token.StartsWith("Bot "))
             token = "Bot " + token;
@@ -145,17 +148,24 @@ public class BaseRestClient: IAsyncDisposable
 
     private void SetRequestFormDataBody(HttpRequestMessage request, object? payload, MultipartFile[]? files)
     {
+        if (files == null || files.Length == 0)
+        {
+            SetRequestJsonBody(request, payload);
+            return;
+        }
+
         var bodyJson = JsonSerializer.SerializeToUtf8Bytes(payload, _jsonSerializerOptions);
 
         var mfd = new MultipartFormDataContent();
-        mfd.Add(new ByteArrayContent(bodyJson), "payload_json");
+        var jsonContent = new ByteArrayContent(bodyJson);
+        jsonContent.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        mfd.Add(jsonContent, "payload_json");
 
-        if (files != null)
-            for (var i = 0; i < files.Length; i++)
-            {
-                var (filename, stream, _, _, _, _) = files[i];
-                mfd.Add(new StreamContent(stream), $"files[{i}]", filename);
-            }
+        for (var i = 0; i < files.Length; i++)
+        {
+            var (filename, stream, _, _, _, _) = files[i];
+            mfd.Add(new StreamContent(stream), $"files[{i}]", filename);
+        }
 
         request.Content = mfd;
     }
@@ -248,8 +258,16 @@ public class BaseRestClient: IAsyncDisposable
 
             using var __ = LogContext.PushProperty("RatelimitScope", xRateLimitScope);
             using var _ = LogContext.PushProperty("DiscordErrorBody", body);
-            _logger.Warning("Discord API error: {DiscordErrorCode} {DiscordErrorMessage}", apiError.Code,
-                apiError.Message);
+            _logger.Warning("Discord API error: {DiscordErrorCode} {DiscordErrorMessage} - Response: {DiscordResponseBody}", apiError.Code,
+                apiError.Message, body);
+        }
+        else
+        {
+            _logger.Warning("HTTP API error {StatusCode} from {Method} {Uri}: {DiscordResponseBody}",
+                (int)response.StatusCode,
+                response.RequestMessage?.Method,
+                response.RequestMessage?.RequestUri,
+                body);
         }
 
         throw CreateDiscordException(response, body, apiError);

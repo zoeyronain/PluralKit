@@ -179,6 +179,7 @@ lazy_static! {
         }
 
         Arc::new(Config::builder()
+        .add_source(config::File::with_name("config.json").required(false))
         .add_source(config::Environment::with_prefix("pluralkit").separator("__"))
         .build().unwrap()
         .try_deserialize::<PKConfig>().unwrap())

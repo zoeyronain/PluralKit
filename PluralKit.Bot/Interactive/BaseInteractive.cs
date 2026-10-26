@@ -69,7 +69,7 @@ public abstract class BaseInteractive
 
     protected async Task Send(string? content = null, Embed? embed = null, AllowedMentions? mentions = null)
     {
-        _message = await _ctx.Rest.CreateMessage(_ctx.Channel.Id,
+        _message = await _ctx.Reply(
             new MessageRequest
             {
                 Content = content,

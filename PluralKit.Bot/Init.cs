@@ -51,6 +51,15 @@ public class Init
             var config = services.Resolve<BotConfig>();
             var coreConfig = services.Resolve<CoreConfig>();
 
+            if (string.IsNullOrWhiteSpace(config.Token))
+            {
+                logger.Fatal("Bot Token is not configured! Please provide 'Bot:Token' in config.json or PluralKit__Bot__Token environment variable.");
+                throw new InvalidOperationException("Bot Token is not configured.");
+            }
+
+            // Resolve Fluxer discovery or custom instance config
+            await FluxerDiscoveryService.ResolveFluxerConfig(config, logger);
+
             // initialize Redis
             var redis = services.Resolve<RedisService>();
             await redis.InitAsync(coreConfig);
@@ -73,10 +82,10 @@ public class Init
             if (config.HttpListenerAddr != null)
                 services.Resolve<HttpListenerService>().Start(config.HttpListenerAddr);
 
-            // Start the Discord shards themselves (handlers already set up)
+            // Start the Discord / Fluxer shards themselves (handlers already set up)
             if (!config.DisableGateway)
             {
-                logger.Information("Connecting to Discord");
+                logger.Information("Connecting to {Service}", config.IsFluxer ? "Fluxer" : "Discord");
                 await StartCluster(services);
             }
             logger.Information("Connected! All is good (probably).");
@@ -164,6 +173,14 @@ public class Init
 
         if (config.Cluster != null)
         {
+            var gatewayUrl = !string.IsNullOrWhiteSpace(config.GatewayUrl) ? config.GatewayUrl : null;
+            if (gatewayUrl == null && config.IsFluxer)
+            {
+                var gatewayInfo = await services.Resolve<DiscordApiClient>().GetGatewayBot();
+                gatewayUrl = gatewayInfo.Url;
+            }
+            gatewayUrl ??= "wss://gateway.discord.gg";
+
             var info = new GatewayInfo.Bot()
             {
                 SessionStartLimit = new()
@@ -171,7 +188,7 @@ public class Init
                     MaxConcurrency = config.MaxShardConcurrency ?? 1,
                 },
                 Shards = config.Cluster.TotalShards,
-                Url = "wss://gateway.discord.gg",
+                Url = gatewayUrl,
             };
 
             // For multi-instance deployments, calculate the "span" of shards this node is responsible for
@@ -187,7 +204,21 @@ public class Init
         }
         else
         {
-            var info = await services.Resolve<DiscordApiClient>().GetGatewayBot();
+            GatewayInfo.Bot info;
+            if (!string.IsNullOrWhiteSpace(config.GatewayUrl))
+            {
+                info = new GatewayInfo.Bot
+                {
+                    Url = config.GatewayUrl,
+                    Shards = 1,
+                    SessionStartLimit = new() { MaxConcurrency = config.MaxShardConcurrency ?? 1 }
+                };
+            }
+            else
+            {
+                info = await services.Resolve<DiscordApiClient>().GetGatewayBot();
+            }
+
             await cluster.Start(info, redis.Connection);
         }
     }

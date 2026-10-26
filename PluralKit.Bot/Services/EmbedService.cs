@@ -1092,7 +1092,7 @@ public class EmbedService
             new MessageComponent()
             {
                 Type = ComponentType.Text,
-                Content = $"### Command response message\n**Original message:** https://discord.com/channels/{msg.Guild}/{msg.Channel}/{msg.OriginalMid}\n**Sent By:** <@{msg.Sender}>"
+                Content = $"### Command response message\n**Original message:** {PKMessageExt.BaseWebUrl}/channels/{msg.Guild}/{msg.Channel}/{msg.OriginalMid}\n**Sent By:** <@{msg.Sender}>"
             },
             new MessageComponent()
             {
@@ -1135,7 +1135,7 @@ public class EmbedService
         return new EmbedBuilder()
             .Title("Command response message")
             .Description(content)
-            .Field(new("Original message", $"https://discord.com/channels/{msg.Guild}/{msg.Channel}/{msg.OriginalMid}", true))
+            .Field(new("Original message", $"{PKMessageExt.BaseWebUrl}/channels/{msg.Guild}/{msg.Channel}/{msg.OriginalMid}", true))
             .Field(new("Sent by", $"<@{msg.Sender}>", true))
             .Build();
     }

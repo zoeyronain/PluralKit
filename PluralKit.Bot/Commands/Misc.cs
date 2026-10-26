@@ -42,8 +42,7 @@ public class Misc
             PermissionSet.ReadMessageHistory |
             PermissionSet.SendMessages;
 
-        var invite =
-            $"https://discord.com/oauth2/authorize?client_id={_botConfig.ClientId}&scope=bot%20applications.commands&permissions={(ulong)permissions}";
+        var invite = _botConfig.GetInviteUrl(permissions);
 
         var botName = _botConfig.IsBetaBot ? "PluralKit Beta" : "PluralKit";
         await ctx.Reply($"{Emojis.Success} Use this link to add {botName} to your server:\n<{invite}>");

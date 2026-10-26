@@ -7,4 +7,6 @@ public record GatewaySettings
     public bool UseRedisRatelimiter { get; init; } = false;
     public int? MaxShardConcurrency { get; init; }
     public string? GatewayQueueUrl { get; init; }
+    public bool IsFluxer { get; init; } = false;
+    public string? GatewayQuery { get; init; }
 }

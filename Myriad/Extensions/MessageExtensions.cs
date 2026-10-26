@@ -5,9 +5,11 @@ namespace Myriad.Extensions;
 
 public static class MessageExtensions
 {
+    public static string BaseWebUrl { get; set; } = "https://discord.com";
+
     public static string JumpLink(this Message msg) =>
-        $"https://discord.com/channels/{msg.GuildId}/{msg.ChannelId}/{msg.Id}";
+        $"{BaseWebUrl}/channels/{msg.GuildId}/{msg.ChannelId}/{msg.Id}";
 
     public static string JumpLink(this MessageReactionAddEvent msg) =>
-        $"https://discord.com/channels/{msg.GuildId}/{msg.ChannelId}/{msg.MessageId}";
+        $"{BaseWebUrl}/channels/{msg.GuildId}/{msg.ChannelId}/{msg.MessageId}";
 }

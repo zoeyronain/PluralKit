@@ -14,8 +14,17 @@ public record AllowedMentions
         Everyone
     }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ParseType[]? Parse { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonConverter(typeof(SnowflakeArrayJsonConverter))]
     public ulong[]? Users { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonConverter(typeof(SnowflakeArrayJsonConverter))]
     public ulong[]? Roles { get; set; }
-    public bool RepliedUser { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? RepliedUser { get; set; }
 }
