@@ -1,10 +1,10 @@
 # PluralKit development documentation
 
-Most of PluralKit's code is written in C#, and is split into 3 projects: `PluralKit.Core` (supporting libraries), `PluralKit.Bot` (the Discord bot), and `PluralKit.API` (ASP.NET webserver with controllers for most API endpoints).
+Most of PluralKit's code is written in C#, and is split into 3 projects: `PluralKit.Core` (supporting libraries), `PluralKit.Bot` (the Fluxer bot), and `PluralKit.API` (ASP.NET webserver with controllers for most API endpoints).
 
 There is an ongoing effort to port this code to Rust, and we have a handful of crates already. 
 Currently, the main Rust services are:
-- `gateway` - connects to Discord to receive events
+- `gateway` - upstream's separate gateway service; it only works with Discord and is not used in this fork
 - `api` - handles authentication and rate-limiting for the public API, as well as a couple of private endpoints
 - `scheduled_tasks` - background cron job runner, for statistics and miscellaneous cleanup.
 - `avatars` - handles avatar storage and cleanup
@@ -12,7 +12,7 @@ Currently, the main Rust services are:
 
 Additionally, `libpk` handles runtime configuration and database functions.
 
-At the very least, `PluralKit.Bot` and `gateway` are required for the bot to run. While code still exists to connect to the Discord gateway directly from the C# bot, this is no longer a supported configuration and may break in the future.
+Only `PluralKit.Bot` is required for the bot to run. It connects to the Fluxer gateway directly. The web dashboard also needs `PluralKit.API` and `api`.
 
 Service-specific documentation can be found for the C# services in [dotnet.md](./dotnet.md), and for the Rust services in [rust.md](./rust.md).
 
@@ -28,25 +28,17 @@ PluralKit services are configured with environment variables; see service-specif
 
 Your .env should contain at least the following for the bot to run (see the C#/Rust service specific docs for more on configuration):
 ```
-pluralkit__discord__bot_token="<YOUR_BOT_TOKEN_HERE>"
 PluralKit__Bot__Token="<YOUR_BOT_TOKEN_HERE>"
-pluralkit__discord__client_id="<YOUR_CLIENT_ID_HERE>"
 PluralKit__Bot__ClientId="<YOUR_CLIENT_ID_HERE>"
+
+PluralKit__Bot__FluxerInstanceUrl="https://chat.example.com"
 
 RUST_LOG="info"
 pluralkit__db__db_password="postgres"
 pluralkit__db__data_db_uri="postgresql://postgres@localhost:5432/pluralkit"
 pluralkit__db__data_redis_addr="redis://localhost:6379"
-pluralkit__discord__client_secret=1
-pluralkit__discord__max_concurrency=1
-pluralkit__discord__gateway_target="http://localhost:5002/events"
-pluralkit__runtime_config_key=gateway
 PluralKit__Database="Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=pluralkit"
 PluralKit__RedisAddr="localhost:6379"
-PluralKit__Bot__DisableGateway="true"
-PluralKit__Bot__EventAwaiterTarget="http://localhost:5002/events"
-PluralKit__Bot__HttpListenerAddr="127.0.0.1"
-PluralKit__Bot__HttpCacheUrl="localhost:5000"
 ```
 
 1. Clone the repository: `git clone --recurse-submodules https://github.com/PluralKit/PluralKit`

@@ -8,6 +8,8 @@ pub struct ShardState {
     /// unix timestamp
     pub last_heartbeat: i32,
     pub last_connection: i32,
+    // not sent by the dotnet bot
+    #[serde(default)]
     pub last_reconnect: i32,
     pub cluster_id: Option<i32>,
 }

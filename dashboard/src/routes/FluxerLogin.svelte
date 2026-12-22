@@ -12,11 +12,18 @@
         const paramkeys = [...params.keys()];
         if (paramkeys.includes("code"))
         {
+            const state = sessionStorage.getItem("pk-login-state");
+            sessionStorage.removeItem("pk-login-state");
+            if (!state || params.get("state") !== state) {
+                text = "Error: this login was not started from this page, please try again.";
+                return;
+            }
+
             let res: any;
             try {
-                res = await api().private.discord.callback.post({ data: { code: params.get("code"), redirect_domain: window.location.origin } });
+                res = await api().private.fluxer.callback.post({ data: { code: params.get("code"), redirect_domain: window.location.origin } });
             } catch(e) {
-                text = "Error: " + e.data.error;
+                text = "Error: " + (e.data?.error ?? e.message ?? "could not log in");
                 return;
             }
             localStorage.setItem("pk-token", res.token);
@@ -26,7 +33,7 @@
         }
         else
         {
-            text = "Error: " + params.get("error_description");
+            text = "Error: " + (params.get("error_description") ?? params.get("error") ?? "no login code received");
         }
     });
 </script>

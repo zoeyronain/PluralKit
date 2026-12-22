@@ -1,7 +1,7 @@
 import axios from 'axios';
-import * as Sentry from '@sentry/browser';
+import config from '../config';
 
-let baseUrl = () => localStorage.getItem("pk_api_url") ? localStorage.pk_api_url : localStorage.isBeta ? "https://api.beta.pluralkit.me" : "https://api.pluralkit.me";
+let baseUrl = () => localStorage.getItem("pk_api_url") || config.apiUrl;
 
 const methods = ['get', 'post', 'delete', 'patch', 'put'];
 const noop = () => {};
@@ -12,10 +12,7 @@ const runAPI = () => {
     const {axiosData, res, rej} = scheduled.shift();
     axios(axiosData)
         .then((resp) => res(parseData(resp.status, resp.data)))
-        .catch((err) => {
-            Sentry.captureException("Fetch error", err);
-            rej(err);
-        });
+        .catch(rej);
 }
 
 setInterval(runAPI, 500);

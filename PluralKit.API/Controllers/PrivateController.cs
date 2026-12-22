@@ -13,9 +13,6 @@ namespace PluralKit.API;
 // I would prefer if you do not use any of these APIs in your own integrations.
 // It is unstable and subject to change at any time (which is why it's not versioned)
 
-// If for some reason you do need access to something defined here,
-// let us know in #api-support on the support server (https://discord.com/invite/PczBt78) and I'll see if it can be made public
-
 [ApiController]
 [Route("private")]
 public class PrivateController: PKControllerBase
@@ -64,19 +61,20 @@ public class PrivateController: PKControllerBase
         return NoContent();
     }
 
-    [HttpPost("discord/callback")]
-    public async Task<IActionResult> DiscordLogin([FromBody] JObject data)
+    [HttpPost("fluxer/callback")]
+    public async Task<IActionResult> FluxerLogin([FromBody] JObject data)
     {
         if (_config.ClientId == null) return NotFound();
 
-        using var client = new HttpClient();
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        var apiUrl = _config.FluxerApiUrl.TrimEnd('/');
 
-        var res = await client.PostAsync("https://discord.com/api/v10/oauth2/token", new FormUrlEncodedContent(
+        var res = await client.PostAsync($"{apiUrl}/oauth2/token", new FormUrlEncodedContent(
             new Dictionary<string, string>{
             { "client_id", _config.ClientId },
             { "client_secret", _config.ClientSecret },
             { "grant_type", "authorization_code" },
-            { "redirect_uri", data.Value<string>("redirect_domain") + "/login/discord" },
+            { "redirect_uri", data.Value<string>("redirect_domain") + "/login/fluxer" },
             { "code", data.Value<string>("code") },
         }));
 
@@ -84,11 +82,11 @@ public class PrivateController: PKControllerBase
         var c = JsonConvert.DeserializeObject<OAuth2TokenResponse>(h);
 
         if (c.access_token == null)
-            return BadRequest(PrivateJsonExt.ObjectWithError(c.error_description));
+            return BadRequest(PrivateJsonExt.ObjectWithError(c.error_description ?? "Could not log in with Fluxer."));
 
         client.DefaultRequestHeaders.Add("Authorization", $"Bearer {c.access_token}");
 
-        var resp = await client.GetAsync("https://discord.com/api/v10/users/@me");
+        var resp = await client.GetAsync($"{apiUrl}/users/@me");
         var user = JsonConvert.DeserializeObject<JObject>(await resp.Content.ReadAsStringAsync());
         var userId = user.Value<String>("id");
 
@@ -97,15 +95,6 @@ public class PrivateController: PKControllerBase
             return BadRequest(PrivateJsonExt.ObjectWithError("User does not have a system registered!"));
 
         var config = await _repo.GetSystemConfig(system.Id);
-
-        // TODO
-
-        // resp = await client.GetAsync("https://discord.com/api/v10/users/@me/guilds");
-        // var guilds = JsonConvert.DeserializeObject<JArray>(await resp.Content.ReadAsStringAsync());
-        // await _redis.Connection.GetDatabase().HashSetAsync(
-        //     $"user_guilds::{userId}",
-        //     guilds.Select(g => new HashEntry(g.Value<string>("id"), true)).ToArray()
-        // );
 
         if (system.Token == null)
             system = await _repo.UpdateSystem(system.Id, new SystemPatch { Token = StringUtils.GenerateToken() });

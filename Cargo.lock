@@ -99,18 +99,15 @@ dependencies = [
  "metrics",
  "pk_macros",
  "pluralkit_models",
- "reqwest 0.12.28",
  "reverse-proxy-service",
  "serde",
  "serde_json",
- "serde_urlencoded",
  "sqlx",
  "subtle",
  "tokio",
  "tower 0.4.13",
  "tower-http 0.5.2",
  "tracing",
- "twilight-http",
 ]
 
 [[package]]

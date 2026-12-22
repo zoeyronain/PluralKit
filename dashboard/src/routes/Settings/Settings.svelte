@@ -153,8 +153,8 @@
                     </CardTitle>
                 </CardHeader>
                 <CardBody>
-                    <p>If you've lost access to your discord account, you can retrieve your token here.</p>
-                    <p>Send a message in the #recovery-requests channel <a href="https://discord.gg/PczBt78">of the support server</a> stating you have your token and need assistance with recovery. <b>Do not post the token in the channel.</b></p>
+                    <p>If you've lost access to your Fluxer account, you can retrieve your token here.</p>
+                    <p>Contact whoever runs this bot, tell them you have your token and need help with recovery. <b>Do not post the token in a public channel.</b></p>
                     <Button color="danger" on:click={() => revealToken()}>Reveal token</Button>
                     {#if showToken}
                         <Row>

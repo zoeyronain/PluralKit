@@ -49,7 +49,7 @@
             dispatch = { };
             gateway = {
               runCompose = {
-                enable = true;
+                enable = false; # Discord only, the bot connects to Fluxer itself
                 settings =
                   let
                     probeCmd = ''curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/stats | grep "302"'';

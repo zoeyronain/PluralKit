@@ -8,7 +8,9 @@ import (
 	"html"
 	"io"
 	_fs "io/fs"
+	"log"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/go-chi/chi"
@@ -24,15 +26,39 @@ type entity struct {
 	Color       *string `json:"color"`
 }
 
-var baseURL = "https://api.pluralkit.me/v2"
+// address of the API for this server and for the browser
+var baseURL string
+var publicBaseURL string
 
 var version = "dev"
 var versionJS string
 
+func env(name string, fallback string) string {
+	if v := strings.TrimRight(os.Getenv(name), "/"); v != "" {
+		return v
+	}
+	return fallback
+}
+
 const defaultEmbed = `<meta property="og:title" content="PluralKit | web dashboard" /> <meta name="theme-color" content="#da9317">`
 
 func main() {
-	versionJS = "<script>window.pluralkitVersion = '" + version + "'</script>"
+	apiURL := env("API_URL", "http://localhost:5000")
+	publicBaseURL = apiURL + "/v2"
+	baseURL = env("API_INTERNAL_URL", apiURL) + "/v2"
+
+	// json.Marshal escapes <, > and &, so this is safe inside a script tag
+	config, err := json.Marshal(map[string]string{
+		"apiUrl":    apiURL,
+		"fluxerUrl": env("FLUXER_URL", "https://web.fluxer.app"),
+		"mediaUrl":  env("FLUXER_MEDIA_URL", "https://fluxerusercontent.com"),
+		"clientId":  env("CLIENT_ID", ""),
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	versionJS = "<script>window.pluralkitVersion = '" + version + "'; window.pluralkitConfig = " + string(config) + "</script>"
 
 	r := chi.NewRouter()
 
@@ -64,11 +90,7 @@ func main() {
 		createEmbed(rw, r)
 	})
 
-	r.Get("/status", func(rw http.ResponseWriter, r *http.Request) {
-		http.Redirect(rw, r, "https://status.pluralkit.me/", http.StatusMovedPermanently)
-	})
-
-	http.ListenAndServe(":8080", r)
+	log.Fatal(http.ListenAndServe(":8080", r))
 }
 
 func notFoundHandler(rw http.ResponseWriter, r *http.Request) {
@@ -152,7 +174,7 @@ func createEmbed(rw http.ResponseWriter, r *http.Request) {
 		panic(1)
 	}
 
-	text := fmt.Sprintf(`<link type="application/json+oembed" href="%s/%s/oembed.json" />%s`, baseURL, path, "\n")
+	text := fmt.Sprintf(`<link type="application/json+oembed" href="%s/%s/oembed.json" />%s`, publicBaseURL, path, "\n")
 
 	if data.AvatarURL != nil {
 		text += fmt.Sprintf(`<meta content='%s' property='og:image'>%s`, html.EscapeString(*data.AvatarURL), "\n")

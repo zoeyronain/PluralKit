@@ -11,7 +11,7 @@
   import Group from './routes/Dash/Group/Group.svelte';
   import PageNotFound from './routes/PageNotFound.svelte';
   import { Alert } from 'sveltestrap';
-import DiscordLogin from "./routes/DiscordLogin.svelte";
+import FluxerLogin from "./routes/FluxerLogin.svelte";
   import { onMount } from 'svelte';
 import BulkGroupPrivacy from "./routes/Dash/System/BulkGroupPrivacy.svelte";
 import BulkMemberPrivacy from "./routes/Dash/System/BulkMemberPrivacy.svelte";
@@ -52,7 +52,7 @@ import BulkMemberPrivacy from "./routes/Dash/System/BulkMemberPrivacy.svelte";
 <Router>
   <Navigation bind:style={style}/>
     <Route path="/"><Home /></Route>
-    <Route path="/login/discord"><DiscordLogin /></Route>
+    <Route path="/login/fluxer"><FluxerLogin /></Route>
     <Route path="dash"><Dash /></Route>
     <Route path="dash/m/:id"><Member isPublic={false}/></Route>
     <Route path = "dash/g/:id"><Group isPublic={false}/></Route>

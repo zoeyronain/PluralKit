@@ -9,7 +9,7 @@
     "DiscordBaseUrl": null,
     "GatewayUrl": null,
     "WebClientBaseUrl": null,
-    "InviteBaseUrl": "https://chat.uaqueermc.org/oauth2/authorize",
+    "InviteBaseUrl": null,
 
     "AdminRole": null,
     "MaxShardConcurrency": 1,
@@ -17,5 +17,6 @@
   },
   "Database": "Host=db;Port=5432;Username=pluralkit;Password=pluralkit;Database=pluralkit",
   "RedisAddr": "redis:6379",
+  "DashboardBaseUrl": "https://dash.example.com",
   "ConsoleLogLevel": "Information"
 }

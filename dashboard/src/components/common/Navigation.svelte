@@ -53,7 +53,7 @@
                     <Link to="/profile" class="nav-link">Public</Link>
                 </NavItem>
                 <NavItem>
-                    <a href="https://status.pluralkit.me/" class="nav-link">Bot status</a>
+                    <Link to="/status" class="nav-link">Bot status</Link>
                 </NavItem>
             </Nav>
         </Collapse>

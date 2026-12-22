@@ -25,7 +25,7 @@
     let valid = false;
 
     const get = async () => {
-        const pkdata = await api().private.discord.shard_state.get();
+        const pkdata = await api().private.fluxer.shard_state.get();
         let data = pkdata.shards.sort((x, y) => (x.shard_id < y.shard_id) ? 1 : -1);
         let latencies = 0;
         data = data.map(shard => {
@@ -68,7 +68,7 @@
             shardInfoMsg = "";
             return;
         };
-        var match = findShardInput.match(/https:\/\/(?:[\w]*\.)?discord(?:app)?\.com\/channels\/(\d+)\/\d+\/\d+/);
+        var match = findShardInput.match(/https?:\/\/[^\/\s]+\/channels\/(\d+)\/\d+\/\d+/);
         if (match != null) {
             console.log("match", match)
             foundShard = shards[(shards.length - 1) - (Number(getShardID(match[1], shards.length)))];
@@ -125,9 +125,6 @@
                         </Col>
                         <Col class="mb-2" xs={12} md={6} lg={4}>
                             <span>Average latency: { pingAverage }ms</span>
-                        </Col>
-                        <Col class="mb-2" xs={12} md={6} lg={4}>
-                            <span>More statistics available at <a href="https://stats.pluralkit.me">https://stats.pluralkit.me</a></span>
                         </Col>
                     </Row>
                     <hr/>

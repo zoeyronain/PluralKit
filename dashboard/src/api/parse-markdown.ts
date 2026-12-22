@@ -2,6 +2,7 @@ import discordMarkdown from "discord-markdown";
 import hljs from "highlight.js/lib/core";
 import parseTimestamps from "./parse-timestamps";
 import { Base64 } from "js-base64";
+import config from "../config";
 
 const { toHTML } = discordMarkdown;
 
@@ -394,6 +395,12 @@ const parseMarkdown = async (raw: string, opts?: ParseMarkdownOptions) => {
         markdownUnparsed,
         "text/html"
     );
+
+    // the markdown library hardcodes another CDN for custom emoji
+    markdownUnparsedDom.querySelectorAll("img").forEach((img) => {
+        const emoji = img.src.match(/^https:\/\/cdn\.discordapp\.com\/emojis\/(\d+)/);
+        if (emoji) img.src = `${config.mediaUrl}/emojis/${emoji[1]}.webp`;
+    });
 
     const codeBlocks = markdownUnparsedDom.querySelectorAll(
         "pre code[data-code]"
