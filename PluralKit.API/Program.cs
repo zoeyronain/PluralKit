@@ -36,7 +36,9 @@ public class Program
                 .UseConfiguration(InitUtils.BuildConfiguration(args).Build())
                 .ConfigureKestrel(opts =>
                 {
-                    opts.ListenAnyIP(opts.ApplicationServices.GetRequiredService<ApiConfig>().Port);
+                    var apiConfig = opts.ApplicationServices.GetRequiredService<ApiConfig>();
+                    if (apiConfig.LocalOnly) opts.ListenLocalhost(apiConfig.Port);
+                    else opts.ListenAnyIP(apiConfig.Port);
                 })
                 .UseStartup<Startup>());
 }
