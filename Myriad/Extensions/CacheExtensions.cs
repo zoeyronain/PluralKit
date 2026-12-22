@@ -61,7 +61,7 @@ public class NotFoundInCacheException: Exception
     public ulong EntityId { get; init; }
     public string EntityType { get; init; }
 
-    public NotFoundInCacheException(ulong id, string type) : base("expected entity in discord cache but was not found")
+    public NotFoundInCacheException(ulong id, string type) : base("expected entity in cache but was not found")
     {
         EntityId = id;
         EntityType = type;

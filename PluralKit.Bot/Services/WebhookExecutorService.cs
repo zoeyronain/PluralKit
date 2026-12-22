@@ -193,14 +193,14 @@ public class WebhookExecutorService
             catch (BadRequestException e)
             {
                 if (e.Message == "Cannot use one or more emoji included with this poll")
-                    throw new PKError($"Discord rejected proxy message: {e.Message}");
+                    throw new PKError($"Fluxer rejected proxy message: {e.Message}");
 
                 // explanation for hacky: I don't care if this code fails, it just means it wasn't a username error
                 try
                 {
                     var json = JsonConvert.DeserializeObject<JObject>(e.FormError);
                     var error = json.Value<JObject>("username").Value<JArray>("_errors").First.Value<string>("message");
-                    throw new PKError($"Discord rejected your proxy name: {error.AsCode()}");
+                    throw new PKError($"Fluxer rejected your proxy name: {error.AsCode()}");
                 }
                 catch (Exception ex)
                 {
@@ -331,7 +331,7 @@ public static class ProxyNameExt
     {
         var invalidCharacters = new[] { "@", "#", ":" };
         if (invalidCharacters.Any(x => name.Contains(x)))
-            throw new PKError("Due to Discord limitations, proxy names cannot contain the characters `@`, `#` or `:`. "
+            throw new PKError("Due to Fluxer limitations, proxy names cannot contain the characters `@`, `#` or `:`. "
                     + $"The webhook's name, {name.AsCode()}, contains one or more of these characters.");
         return name;
     }

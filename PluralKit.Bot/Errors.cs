@@ -179,7 +179,7 @@ public static class Errors
     public static PKError GenericCancelled() => new("Operation cancelled.");
 
     public static PKError AttachmentTooLarge(int mb) => new(
-        $"PluralKit cannot proxy attachments over {mb} megabytes in this server (as webhooks aren't considered as having Discord Nitro) :(");
+        $"PluralKit cannot proxy attachments over {mb} megabytes in this server (as webhooks aren't considered as having a premium subscription) :(");
 
     public static PKError ChannelNotFound(string channelString) =>
         new($"Channel \"{channelString}\" not found or is not in this server.");

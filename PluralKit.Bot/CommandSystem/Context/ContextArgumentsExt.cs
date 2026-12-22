@@ -141,7 +141,7 @@ public static class ContextArgumentsExt
         if (parseRawMessageId && ulong.TryParse(word, out var mid))
             return (mid, null);
 
-        var match = Regex.Match(word, "https://(?:\\w+.)?discord(?:app)?.com/channels/\\d+/(\\d+)/(\\d+)");
+        var match = Regex.Match(word, "https?://[^/\\s]+/channels/\\d+/(\\d+)/(\\d+)");
         if (!match.Success)
             return (null, null);
 

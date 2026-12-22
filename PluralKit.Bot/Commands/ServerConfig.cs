@@ -27,13 +27,6 @@ public class ServerConfig
         var items = new List<PaginatedConfigItem>();
 
         items.Add(new(
-            "log cleanup",
-            "Whether to clean up other bots' log channels",
-            EnabledDisabled(ctx.GuildConfig!.LogCleanupEnabled),
-            "disabled"
-        ));
-
-        items.Add(new(
             "invalid command error",
             "Whether to show an error message when an unknown command is sent",
             EnabledDisabled(ctx.GuildConfig!.InvalidCommandResponseEnabled),
@@ -360,44 +353,6 @@ public class ServerConfig
             (guild.LogChannel == null
                 ? $"\n{Emojis.Warn} Please note that no logging channel is set, so there is nowhere to log messages to. You can set a logging channel using `{ctx.DefaultPrefix}serverconfig log channel #your-log-channel`."
                 : ""));
-    }
-
-    public async Task SetLogCleanup(Context ctx)
-    {
-        var botList = string.Join(", ", LoggerCleanService.Bots.Select(b => b.Name).OrderBy(x => x.ToLowerInvariant()));
-        var eb = new EmbedBuilder()
-            .Title("Log cleanup settings")
-            .Field(new Embed.Field("Supported bots", botList));
-
-        if (ctx.Guild == null)
-        {
-            eb.Description("Run this command in a server to enable/disable log cleanup.");
-            await ctx.Reply(embed: eb.Build());
-            return;
-        }
-
-        await ctx.CheckGuildContext().CheckAuthorPermission(PermissionSet.ManageGuild, "Manage Server");
-        bool? newValue = ctx.MatchToggleOrNull();
-
-        if (newValue == null)
-        {
-            if (ctx.GuildConfig!.LogCleanupEnabled)
-                eb.Description(
-                    $"Log cleanup is currently **on** for this server. To disable it, type `{ctx.DefaultPrefix}serverconfig logclean off`.");
-            else
-                eb.Description(
-                    $"Log cleanup is currently **off** for this server. To enable it, type `{ctx.DefaultPrefix}serverconfig logclean on`.");
-            await ctx.Reply(embed: eb.Build());
-            return;
-        }
-
-        await ctx.Repository.UpdateGuild(ctx.Guild.Id, new GuildPatch { LogCleanupEnabled = newValue.Value });
-
-        if (newValue.Value)
-            await ctx.Reply(
-                $"{Emojis.Success} Log cleanup has been **enabled** for this server. Messages deleted by PluralKit will now be cleaned up from logging channels managed by the following bots:\n- **{botList}**\n\n{Emojis.Note} Make sure PluralKit has the **Manage Messages** permission in the channels in question.\n{Emojis.Note} Also, make sure to blacklist the logging channel itself from the bots in question to prevent conflicts.");
-        else
-            await ctx.Reply($"{Emojis.Success} Log cleanup has been **disabled** for this server.");
     }
 
     public async Task InvalidCommandResponse(Context ctx)

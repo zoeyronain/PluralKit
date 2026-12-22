@@ -36,12 +36,8 @@ public class BotConfig
     public string? WebClientBaseUrl { get; set; }
     public string? InviteBaseUrl { get; set; }
 
-    public bool IsFluxer => !string.IsNullOrEmpty(FluxerInstanceUrl) ||
-                            (DiscordBaseUrl != null && DiscordBaseUrl.Contains("fluxer")) ||
-                            (GatewayUrl != null && GatewayUrl.Contains("fluxer"));
-
     public string GetWebClientBaseUrl() =>
-        WebClientBaseUrl?.TrimEnd('/') ?? (IsFluxer ? "https://web.fluxer.app" : "https://discord.com");
+        WebClientBaseUrl?.TrimEnd('/') ?? "https://web.fluxer.app";
 
     public string GetInviteUrl(Myriad.Types.PermissionSet permissions)
     {
@@ -51,13 +47,8 @@ public class BotConfig
             return $"{InviteBaseUrl}{delimiter}client_id={ClientId}&scope=bot&permissions={(ulong)permissions}";
         }
 
-        if (IsFluxer)
-        {
-            var origin = FluxerInstanceUrl?.TrimEnd('/') ?? "https://fluxer.app";
-            return $"{origin}/oauth2/authorize?client_id={ClientId}&scope=bot&permissions={(ulong)permissions}";
-        }
-
-        return $"https://discord.com/oauth2/authorize?client_id={ClientId}&scope=bot%20applications.commands&permissions={(ulong)permissions}";
+        var origin = FluxerInstanceUrl?.TrimEnd('/') ?? "https://web.fluxer.app";
+        return $"{origin}/oauth2/authorize?client_id={ClientId}&scope=bot&permissions={(ulong)permissions}";
     }
 
     public bool DisableErrorReporting { get; set; } = false;

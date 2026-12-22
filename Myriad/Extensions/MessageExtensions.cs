@@ -5,7 +5,7 @@ namespace Myriad.Extensions;
 
 public static class MessageExtensions
 {
-    public static string BaseWebUrl { get; set; } = "https://discord.com";
+    public static string BaseWebUrl { get; set; } = "https://web.fluxer.app";
 
     public static string JumpLink(this Message msg) =>
         $"{BaseWebUrl}/channels/{msg.GuildId}/{msg.ChannelId}/{msg.Id}";

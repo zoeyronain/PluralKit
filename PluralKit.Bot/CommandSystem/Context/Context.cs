@@ -30,7 +30,6 @@ public class Context
     private readonly IMetrics _metrics;
     private readonly CommandMessageService _commandMessageService;
     private readonly PrivateChannelService _dmCache;
-    private readonly BotConfig _botConfig;
 
     private Command? _currentCommand;
     private ulong? _dmChannelId;
@@ -55,7 +54,6 @@ public class Context
         _provider = provider;
         _commandMessageService = provider.Resolve<CommandMessageService>();
         _dmCache = provider.Resolve<PrivateChannelService>();
-        _botConfig = provider.Resolve<BotConfig>();
         CommandPrefix = message.Content?.Substring(0, commandParseOffset);
         DefaultPrefix = prefixes[0];
         Parameters = new Parameters(message.Content?.Substring(commandParseOffset));
@@ -198,22 +196,17 @@ public class Context
 
         if (request.Components != null && request.Components.Length > 0)
         {
-            if (_botConfig.IsFluxer || (string.IsNullOrWhiteSpace(request.Content) && (request.Embeds == null || request.Embeds.Length == 0) && (files == null || files.Length == 0)))
+            // Fluxer doesn't render message components, so send them as an embed instead
+            var fallbackEmbed = ConvertComponentsToFallback(request.Components);
+            if (fallbackEmbed != null)
             {
-                var fallbackEmbed = ConvertComponentsToFallback(request.Components);
-                if (fallbackEmbed != null)
-                {
-                    request.Embeds = request.Embeds != null && request.Embeds.Length > 0
-                        ? request.Embeds.Append(fallbackEmbed).ToArray()
-                        : new[] { fallbackEmbed };
-                }
-
-                if (_botConfig.IsFluxer)
-                {
-                    request.Components = null;
-                    request.Flags &= ~Message.MessageFlags.IsComponentsV2;
-                }
+                request.Embeds = request.Embeds != null && request.Embeds.Length > 0
+                    ? request.Embeds.Append(fallbackEmbed).ToArray()
+                    : new[] { fallbackEmbed };
             }
+
+            request.Components = null;
+            request.Flags &= ~Message.MessageFlags.IsComponentsV2;
         }
 
         if (string.IsNullOrWhiteSpace(request.Content) && (request.Embeds == null || request.Embeds.Length == 0) && (files == null || files.Length == 0))

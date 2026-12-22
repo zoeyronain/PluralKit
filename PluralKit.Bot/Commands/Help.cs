@@ -7,6 +7,13 @@ namespace PluralKit.Bot;
 
 public class Help
 {
+    private readonly CoreConfig _coreConfig;
+
+    public Help(CoreConfig coreConfig)
+    {
+        _coreConfig = coreConfig;
+    }
+
     public Task HelpRoot(Context ctx)
     {
         if (ctx.MatchFlag("show-embed", "se"))
@@ -88,8 +95,8 @@ public class Help
 
     ///
 
-    private static string Description = "PluralKit is a bot designed for plural communities on Discord, and is open for anyone to use. It allows you to register systems, maintain system information, set up message proxying, log switches, and more.\n\n" +
-                "**System recovery:** in the case of your Discord account getting lost or deleted, the PluralKit staff can help you recover your system, **only if you save the system token from `{prefix}token`**. See [this FAQ entry](https://pluralkit.me/faq/#can-i-recover-my-system-if-i-lose-access-to-my-discord-account) for more details.\n\n" +
+    private static string Description = "PluralKit is a bot designed for plural communities on Fluxer, and is open for anyone to use. It allows you to register systems, maintain system information, set up message proxying, log switches, and more.\n\n" +
+                "**System recovery:** in the case of your Fluxer account getting lost or deleted, whoever runs this bot can help you recover your system, **only if you save the system token from `{prefix}token`**.\n\n" +
                 "If PluralKit is useful to you, please consider donating on [Patreon](https://patreon.com/pluralkit) or [Buy Me A Coffee](https://buymeacoffee.com/pluralkit).";
 
     private static string DescriptionOld = $"{Description}\n## Use the buttons below to see more info!";
@@ -117,7 +124,7 @@ public class Help
                 new
                 (
                     "Why are people's names saying [APP] or [BOT] next to them?",
-                    "These people are not actually apps or bots, this is just a Discord limitation. See [the documentation](https://pluralkit.me/guide#proxying) for an in-depth explanation."
+                    "These people are not actually apps or bots, this is just a Fluxer limitation. See [the documentation](https://pluralkit.me/guide#proxying) for an in-depth explanation."
                 )
             }
         },
@@ -168,13 +175,8 @@ public class Help
                         "For a full list of commands, see [the command list](https://pluralkit.me/commands), or type `{prefix}commands`.",
                         "For a more in-depth explanation of message proxying, see [the documentation](https://pluralkit.me/guide#proxying).",
                         "If you're an existing user of Tupperbox, type `{prefix}import` and attach a Tupperbox export file (from `tul!export`) to import your data from there.",
-                        "We also have a [web dashboard](https://dash.pluralkit.me) to edit your system info online."
+                        "There is also a web dashboard to edit your system info online, type `{prefix}dashboard` to get the link."
                     })
-                ),
-                new
-                (
-                    "Support server",
-                    "We also have a Discord server for support, discussion, suggestions, announcements, etc: https://discord.gg/PczBt78"
                 ),
             }
         }
@@ -252,12 +254,12 @@ public class Help
 
     private static string explanation = String.Join("\n\n", new[]
     {
-        "> **About PluralKit**\nPluralKit detects messages enclosed in specific tags associated with a profile, then replaces that message under a \"pseudo-account\" of that profile using Discord webhooks.",
-        "This is useful for multiple people sharing one body (aka. *systems*), people who wish to role-play as different characters without having multiple Discord accounts, or anyone else who may want to post messages under a different identity from the same Discord account.",
-        "Due to Discord limitations, these messages will show up with the `[APP]` or `[BOT]` tag - however, they are not apps or bots."
+        "> **About PluralKit**\nPluralKit detects messages enclosed in specific tags associated with a profile, then replaces that message under a \"pseudo-account\" of that profile using webhooks.",
+        "This is useful for multiple people sharing one body (aka. *systems*), people who wish to role-play as different characters without having multiple Fluxer accounts, or anyone else who may want to post messages under a different identity from the same Fluxer account.",
+        "Due to Fluxer limitations, these messages will show up with the `[APP]` or `[BOT]` tag - however, they are not apps or bots."
     });
 
     public Task Explain(Context ctx) => ctx.Reply(explanation);
 
-    public Task Dashboard(Context ctx) => ctx.Reply("The PluralKit dashboard is at <https://dash.pluralkit.me>");
+    public Task Dashboard(Context ctx) => ctx.Reply($"The PluralKit dashboard is at <{_coreConfig.DashboardBaseUrl}>");
 }

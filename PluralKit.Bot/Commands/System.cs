@@ -44,19 +44,18 @@ public class System
                 "New to PK? Check out our Getting Started guide on setting up members and proxies: https://pluralkit.me/start\n" +
                 $"Otherwise, type `{ctx.DefaultPrefix}system` to view your system and `{ctx.DefaultPrefix}system help` for more information about commands you can use."))
             .Field(new Embed.Field($"{Emojis.Warn} Notice: Public By Default {Emojis.Warn}", "PluralKit is a bot meant to help you share information about your system. " +
-                "Member descriptions are meant to be the equivalent to a Discord About Me. Because of this, any info you put in PK is **public by default**.\n" +
+                "Member descriptions are meant to be the equivalent to a Fluxer About Me. Because of this, any info you put in PK is **public by default**.\n" +
                 "Note that this does **not** include message content, only member fields. For more information, check out " +
                 "[the privacy section of the user guide](https://pluralkit.me/guide/#privacy). "))
             .Field(new Embed.Field($"{Emojis.Warn} Notice: Implicit Acceptance of ToS {Emojis.Warn}", "By using the PluralKit bot you implicitly agree to our " +
-                "[Terms of Service](https://pluralkit.me/terms-of-service/). For questions please ask in our [support server](<https://discord.gg/PczBt78>) or " +
-                "email legal@pluralkit.me"))
-            .Field(new Embed.Field("System Recovery", "In the case of your Discord account getting lost or deleted, the PluralKit staff can help you recover your system. " +
+                "[Terms of Service](https://pluralkit.me/terms-of-service/). For questions please ask whoever runs this bot."))
+            .Field(new Embed.Field("System Recovery", "In the case of your Fluxer account getting lost or deleted, whoever runs this bot can help you recover your system. " +
                 "In order to do so, we will need your **PluralKit token**. This is the *only* way you can prove ownership so we can help you recover your system. " +
                 $"To get it, run `{ctx.DefaultPrefix}token` and then store it in a safe place.\n\n" +
                 "Keep your token safe, if other people get access to it they can also use it to access your system. " +
                 $"If your token is ever compromised run `{ctx.DefaultPrefix}token refresh` to invalidate the old token and get a new one."))
             .Field(new Embed.Field("Questions?",
-                "Please join the PK server https://discord.gg/PczBt78 if you have any questions, we're happy to help"));
+                "Please ask whoever runs this bot if you have any questions."));
         await ctx.Reply($"{Emojis.Warn} If you cannot see the rest of this message see [the FAQ](<https://pluralkit.me/faq/#why-do-most-of-pluralkit-s-messages-look-blank-or-empty>)", eb.Build());
 
     }

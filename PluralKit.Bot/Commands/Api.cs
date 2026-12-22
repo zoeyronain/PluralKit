@@ -12,7 +12,7 @@ namespace PluralKit.Bot;
 public class Api
 {
     private static readonly Regex _webhookRegex =
-        new("https://(?:\\w+.)?discord(?:app)?.com/api(?:/v.*)?/webhooks/(.*)");
+        new("https?://[^/\\s]+(?:/api)?(?:/v\\d+)?/webhooks/\\d{17,19}/.+");
 
     private readonly BotConfig _botConfig;
     private readonly DispatchService _dispatch;
@@ -141,7 +141,7 @@ public class Api
             throw new PKError($"The URL {newUrl.AsCode()} is invalid or I cannot access it. Are you sure this is a valid, publicly accessible URL?");
 
         if (_webhookRegex.IsMatch(newUrl))
-            throw new PKError("PluralKit does not currently support setting a Discord webhook URL as your system's webhook URL.");
+            throw new PKError("PluralKit does not currently support setting a channel webhook URL as your system's webhook URL.");
 
         var newToken = StringUtils.GenerateToken();
 

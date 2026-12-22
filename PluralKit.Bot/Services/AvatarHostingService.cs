@@ -80,7 +80,7 @@ public class AvatarHostingService
 
     public async Task<string?> TryUploadAvatar(string? avatarUrl, RehostedImageType type, ulong userId, PKSystem? system)
     {
-        if (!AvatarUtils.IsDiscordCdnUrl(avatarUrl))
+        if (!AvatarUtils.IsAttachmentUrl(avatarUrl))
             return null;
 
         if (_config.AvatarServiceUrl == null)

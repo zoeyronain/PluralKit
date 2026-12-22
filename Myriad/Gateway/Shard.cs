@@ -73,7 +73,7 @@ public class Shard
             HeartbeatReceived?.Invoke(latency);
         };
 
-        _conn = new ShardConnection(_jsonSerializerOptions, _logger, info.ShardId, settings.IsFluxer, settings.GatewayQuery);
+        _conn = new ShardConnection(_jsonSerializerOptions, _logger, info.ShardId, settings.GatewayQuery);
     }
 
     private async Task ShardLoop()
@@ -166,29 +166,19 @@ public class Shard
 
         var identify = new GatewayIdentify
         {
-            Compress = _settings.IsFluxer ? null : false,
-            Intents = _settings.IsFluxer ? null : _settings.Intents,
-            Properties = _settings.IsFluxer
-                ? new GatewayIdentify.ConnectionProperties
-                {
-                    Browser = LibraryName,
-                    Device = LibraryName,
-                    Os = Environment.OSVersion.ToString(),
-                    E2eeCapable = false
-                }
-                : new GatewayIdentify.ConnectionProperties
-                {
-                    DollarBrowser = LibraryName,
-                    DollarDevice = LibraryName,
-                    DollarOs = Environment.OSVersion.ToString()
-                },
-            Shard = (_settings.IsFluxer && _info.NumShards <= 1) ? null : _info,
+            Properties = new GatewayIdentify.ConnectionProperties
+            {
+                Browser = LibraryName,
+                Device = LibraryName,
+                Os = Environment.OSVersion.ToString(),
+                E2eeCapable = false
+            },
+            Shard = _info.NumShards <= 1 ? null : _info,
             Token = _settings.Token,
-            LargeThreshold = _settings.IsFluxer ? null : 50,
             Presence = _presence,
         };
 
-        _logger.Information("Shard {ShardId}: Sending Identify (Fluxer={IsFluxer})", _info.ShardId, _settings.IsFluxer);
+        _logger.Information("Shard {ShardId}: Sending Identify", _info.ShardId);
 
         await _conn.Send(new GatewayPacket
         {

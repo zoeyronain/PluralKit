@@ -21,7 +21,6 @@ public class MessageCreated: IEventHandler<MessageCreateEvent>
     private readonly BotConfig _config;
     private readonly IDatabase _db;
     private readonly LastMessageCacheService _lastMessageCache;
-    private readonly LoggerCleanService _loggerClean;
     private readonly IMetrics _metrics;
     private readonly ProxyService _proxy;
     private readonly ModelRepository _repo;
@@ -30,14 +29,12 @@ public class MessageCreated: IEventHandler<MessageCreateEvent>
     private readonly CommandTree _tree;
     private readonly PrivateChannelService _dmCache;
 
-    public MessageCreated(LastMessageCacheService lastMessageCache, LoggerCleanService loggerClean,
-                          IMetrics metrics, ProxyService proxy,
+    public MessageCreated(LastMessageCacheService lastMessageCache, IMetrics metrics, ProxyService proxy,
                           CommandTree tree, ILifetimeScope services, IDatabase db, BotConfig config,
                           ModelRepository repo, IDiscordCache cache,
                           Bot bot, Cluster cluster, DiscordApiClient rest, PrivateChannelService dmCache)
     {
         _lastMessageCache = lastMessageCache;
-        _loggerClean = loggerClean;
         _metrics = metrics;
         _proxy = proxy;
         _tree = tree;
@@ -80,12 +77,9 @@ public class MessageCreated: IEventHandler<MessageCreateEvent>
         _metrics.Measure.Meter.Mark(BotMetrics.MessagesReceived);
         _lastMessageCache.AddMessage(evt);
 
-        // if the message was not sent by an user account, only try running log cleanup
+        // ignore messages that were not sent by an user account
         if (evt.Author.Bot || evt.WebhookId != null || evt.Author.System == true)
-        {
-            await TryHandleLogClean(channel, evt);
             return;
-        }
 
         // Try each handler until we find one that succeeds
         // only show exceptions to users if the checks above succeed
@@ -101,17 +95,6 @@ public class MessageCreated: IEventHandler<MessageCreateEvent>
         {
             await _bot.HandleError(this, evt, _services, exc, true);
         }
-    }
-
-    private async Task TryHandleLogClean(Channel channel, MessageCreateEvent evt)
-    {
-        if (evt.GuildId == null) return;
-        if (channel.Type != Channel.ChannelType.GuildText) return;
-
-        var guildSettings = await _repo.GetGuild(evt.GuildId!.Value);
-
-        if (guildSettings.LogCleanupEnabled)
-            await _loggerClean.HandleLoggerBotCleanup(evt);
     }
 
     private async ValueTask<bool> TryHandleCommand(int shardId, MessageCreateEvent evt, Guild? guild, Channel channel)

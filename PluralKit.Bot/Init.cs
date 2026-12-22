@@ -82,10 +82,10 @@ public class Init
             if (config.HttpListenerAddr != null)
                 services.Resolve<HttpListenerService>().Start(config.HttpListenerAddr);
 
-            // Start the Discord / Fluxer shards themselves (handlers already set up)
+            // Start the shards themselves (handlers already set up)
             if (!config.DisableGateway)
             {
-                logger.Information("Connecting to {Service}", config.IsFluxer ? "Fluxer" : "Discord");
+                logger.Information("Connecting to Fluxer");
                 await StartCluster(services);
             }
             logger.Information("Connected! All is good (probably).");
@@ -174,12 +174,11 @@ public class Init
         if (config.Cluster != null)
         {
             var gatewayUrl = !string.IsNullOrWhiteSpace(config.GatewayUrl) ? config.GatewayUrl : null;
-            if (gatewayUrl == null && config.IsFluxer)
+            if (gatewayUrl == null)
             {
                 var gatewayInfo = await services.Resolve<DiscordApiClient>().GetGatewayBot();
                 gatewayUrl = gatewayInfo.Url;
             }
-            gatewayUrl ??= "wss://gateway.discord.gg";
 
             var info = new GatewayInfo.Bot()
             {

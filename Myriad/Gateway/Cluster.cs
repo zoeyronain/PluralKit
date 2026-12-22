@@ -39,7 +39,7 @@ public class Cluster
     public async Task Start(string url, int shardMin, int shardMax, int shardTotal, int recommendedConcurrency, ConnectionMultiplexer? conn = null)
     {
         if (string.IsNullOrWhiteSpace(url))
-            throw new ArgumentException("Gateway URL cannot be empty. Please ensure your Fluxer or Discord gateway URL is reachable.", nameof(url));
+            throw new ArgumentException("Gateway URL cannot be empty. Please ensure your Fluxer gateway URL is reachable.", nameof(url));
 
         _ratelimiter = GetRateLimiter(recommendedConcurrency, conn);
 

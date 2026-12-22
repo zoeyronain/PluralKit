@@ -49,8 +49,7 @@ LLMs are often completely (but *confidently*) wrong in what they'll tell you.
 If you have questions about the PluralKit codebase; want to discuss a potential
 solution to a problem you've found; or need help getting started with
 contributing - we'd much rather you asked the maintainers than an LLM!
-The `#internal-stuffs` channel in [our support Discord server](<https://discord.gg/PczBt78>)
-is the best place to do so.
+An issue on this repository is the best place to do so.
 
 **We reserve the right to close & lock any pull request that does not meet the
 standards of this policy; and remove any descriptions or comments that do not

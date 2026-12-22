@@ -78,6 +78,10 @@ public static class FluxerDiscoveryService
                     var apiPublic = GetEndpoint("api_public", "apiPublic", "api");
                     var gateway = GetEndpoint("gateway", "ws", "websocket");
                     var app = GetEndpoint("app", "webapp", "web", "client");
+                    var media = GetEndpoint("media");
+
+                    if (!string.IsNullOrWhiteSpace(media))
+                        UserExtensions.MediaBaseUrl = media.TrimEnd('/');
 
                     if (string.IsNullOrWhiteSpace(config.DiscordBaseUrl) && !string.IsNullOrWhiteSpace(apiPublic))
                     {

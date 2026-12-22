@@ -32,7 +32,6 @@ public class BotModule: Module
                 MaxShardConcurrency = botConfig.MaxShardConcurrency,
                 GatewayQueueUrl = botConfig.GatewayQueueUrl,
                 UseRedisRatelimiter = botConfig.UseRedisRatelimiter,
-                IsFluxer = botConfig.IsFluxer,
                 Intents = GatewayIntent.Guilds |
                           GatewayIntent.DirectMessages |
                           GatewayIntent.DirectMessageReactions |
@@ -157,7 +156,6 @@ public class BotModule: Module
         builder.RegisterType<CpuStatService>().AsSelf().SingleInstance();
         builder.RegisterType<PeriodicStatCollector>().AsSelf().SingleInstance();
         builder.RegisterType<LastMessageCacheService>().AsSelf().SingleInstance();
-        builder.RegisterType<LoggerCleanService>().AsSelf().SingleInstance();
         builder.RegisterType<ErrorMessageService>().AsSelf().SingleInstance();
         builder.RegisterType<CommandMessageService>().AsSelf().SingleInstance();
         builder.RegisterType<InteractionDispatchService>().AsSelf().SingleInstance();

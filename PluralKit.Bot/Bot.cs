@@ -289,7 +289,7 @@ public class Bot
             {
                 CustomStatusMessage = newStatus;
 
-                _logger.Information("Pushing new bot status message to Discord");
+                _logger.Information("Pushing new bot status message to Fluxer");
                 await Task.WhenAll(_cluster.Shards.Values.Select(shard =>
                     shard.UpdateStatus(new GatewayStatusUpdate
                     {

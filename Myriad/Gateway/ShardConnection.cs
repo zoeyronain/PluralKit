@@ -12,15 +12,13 @@ public class ShardConnection: IAsyncDisposable
     private ClientWebSocket? _client;
 
     private int _id;
-    private readonly bool _isFluxer;
     private readonly string? _gatewayQuery;
 
-    public ShardConnection(JsonSerializerOptions jsonSerializerOptions, ILogger logger, int id, bool isFluxer = false, string? gatewayQuery = null)
+    public ShardConnection(JsonSerializerOptions jsonSerializerOptions, ILogger logger, int id, string? gatewayQuery = null)
     {
         _logger = logger.ForContext<ShardConnection>();
         _serializer = new ShardPacketSerializer(jsonSerializerOptions);
         _id = id;
-        _isFluxer = isFluxer;
         _gatewayQuery = gatewayQuery;
     }
 
@@ -94,10 +92,7 @@ public class ShardConnection: IAsyncDisposable
         if (_gatewayQuery != null)
             return new UriBuilder(baseUri) { Query = _gatewayQuery }.Uri;
 
-        if (_isFluxer || baseUri.Contains("fluxer"))
-            return new UriBuilder(baseUri) { Query = "v=1&encoding=json" }.Uri;
-
-        return new UriBuilder(baseUri) { Query = "v=10&encoding=json" }.Uri;
+        return new UriBuilder(baseUri) { Query = "v=1&encoding=json" }.Uri;
     }
 
     private async Task CloseInner(WebSocketCloseStatus closeStatus, string? description)

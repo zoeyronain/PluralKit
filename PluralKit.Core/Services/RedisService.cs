@@ -17,12 +17,6 @@ public class RedisService
     public Task<ulong?> GetLastMessage(ulong userId, ulong channelId)
         => Connection.GetDatabase().UlongGetAsync(LastMessageKey(userId, channelId));
 
-    private string LoggerCleanKey(ulong userId, ulong guildId) => $"log_cleanup:{userId}:{guildId}";
-    public Task SetLogCleanup(ulong userId, ulong guildId)
-        => Connection.GetDatabase().StringSetAsync(LoggerCleanKey(userId, guildId), 1, expiry: TimeSpan.FromSeconds(3));
-    public Task<bool> HasLogCleanup(ulong userId, ulong guildId)
-        => Connection.GetDatabase().KeyExistsAsync(LoggerCleanKey(userId, guildId));
-
     // note: these methods are named weird - they actually get the proxied mid from the original mid
     // but anything else would've been more confusing
     private string OriginalMidKey(ulong original_mid) => $"original_mid:{original_mid}";

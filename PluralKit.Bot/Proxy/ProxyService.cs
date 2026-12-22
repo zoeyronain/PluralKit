@@ -126,7 +126,7 @@ public class ProxyService
         if (!DiscordUtils.IsValidGuildChannel(channel))
             return $"PluralKit cannot proxy messages in this type of channel.";
 
-        // Check if the message does not go over any Discord Nitro limits
+        // Check if the message does not go over any size limits
         if (msg.Content != null && msg.Content.Length > 2000)
         {
             return "PluralKit cannot proxy messages over 2000 characters in length.";
@@ -155,7 +155,7 @@ public class ProxyService
         {
             if (attachment.Size > bytesThreshold)
             {
-                return $"PluralKit cannot proxy attachments over {fileSizeLimit} megabytes in this server (as webhooks aren't considered as having Discord Nitro) :(";
+                return $"PluralKit cannot proxy attachments over {fileSizeLimit} megabytes in this server (as webhooks aren't considered as having a premium subscription) :(";
             }
         }
 
@@ -264,7 +264,7 @@ public class ProxyService
                 ThreadId = threadId,
                 MessageId = trigger.Id,
                 Name = await FixSameName(trigger.GuildId!.Value, messageChannel.Id, ctx, match.Member),
-                AvatarUrl = AvatarUtils.TryRewriteCdnUrl(match.Member.ProxyAvatar(ctx)),
+                AvatarUrl = match.Member.ProxyAvatar(ctx),
                 Content = content,
                 Attachments = trigger.Attachments,
                 FileSizeLimit = guild.FileSizeLimit(),
@@ -355,7 +355,7 @@ public class ProxyService
             ThreadId = threadId,
             MessageId = originalMsg.Id,
             Name = match.Member.ProxyName(ctx),
-            AvatarUrl = AvatarUtils.TryRewriteCdnUrl(match.Member.ProxyAvatar(ctx)),
+            AvatarUrl = match.Member.ProxyAvatar(ctx),
             Content = match.ProxyContent!,
             Attachments = originalMsg.Attachments!,
             FileSizeLimit = guild.FileSizeLimit(),
@@ -478,8 +478,8 @@ public class ProxyService
 
         var username = nickname ?? repliedTo.Author.GlobalName ?? repliedTo.Author.Username;
         var avatarUrl = avatar != null
-            ? $"https://cdn.discordapp.com/guilds/{trigger.GuildId}/users/{repliedTo.Author.Id}/avatars/{avatar}.png"
-            : $"https://cdn.discordapp.com/avatars/{repliedTo.Author.Id}/{repliedTo.Author.Avatar}.png";
+            ? repliedTo.Author.GuildAvatarUrl(trigger.GuildId!.Value, avatar)
+            : repliedTo.Author.Avatar != null ? repliedTo.Author.AvatarUrl() : null;
 
         return new Embed
         {
@@ -548,9 +548,6 @@ public class ProxyService
 
         async Task SaveMessageInRedis()
         {
-            // logclean info
-            await _redis.SetLogCleanup(triggerMessage.Author.Id, proxyMessage.GuildId!.Value);
-
             // last message info (edit/reproxy)
             await _redis.SetLastMessage(triggerMessage.Author.Id, proxyMessage.ChannelId, sentMessage.Mid);
 

@@ -109,14 +109,10 @@ public class ErrorMessageService
 
     private Embed CreateErrorEmbed(string errorId, Instant now)
     {
-        var channelInfo = _botConfig.IsBetaBot
-               ? "**#beta-testing** on **[the support server *(click to join)*](https://discord.gg/THvbH59btW)**"
-               : "**#bug-reports-and-errors** on **[the support server *(click to join)*](https://discord.gg/PczBt78)**";
-
         return new EmbedBuilder()
             .Color(0xE74C3C)
             .Title("Internal error occurred")
-            .Description($"**If you need support,** please send/forward the error code above **as text** in {channelInfo} with a description of what you were doing at the time.")
+            .Description("**If you need support,** please send/forward the error code above **as text** to whoever runs this bot with a description of what you were doing at the time.")
             .Footer(new Embed.EmbedFooter(errorId))
             .Timestamp(now.ToDateTimeOffset().ToString("O"))
             .Build();

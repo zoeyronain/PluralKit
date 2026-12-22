@@ -258,7 +258,7 @@ public class BaseRestClient: IAsyncDisposable
 
             using var __ = LogContext.PushProperty("RatelimitScope", xRateLimitScope);
             using var _ = LogContext.PushProperty("DiscordErrorBody", body);
-            _logger.Warning("Discord API error: {DiscordErrorCode} {DiscordErrorMessage} - Response: {DiscordResponseBody}", apiError.Code,
+            _logger.Warning("Fluxer API error: {DiscordErrorCode} {DiscordErrorMessage} - Response: {DiscordResponseBody}", apiError.Code,
                 apiError.Message, body);
         }
         else

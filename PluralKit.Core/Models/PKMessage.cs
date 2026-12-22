@@ -16,7 +16,7 @@ public class PKMessage
 
 public static class PKMessageExt
 {
-    public static string BaseWebUrl { get; set; } = "https://discord.com";
+    public static string BaseWebUrl { get; set; } = "https://web.fluxer.app";
 
     public static string JumpLink(this PKMessage msg) =>
         $"{BaseWebUrl}/channels/{msg.Guild!.Value}/{msg.Channel}/{msg.Mid}";
